@@ -1457,7 +1457,7 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
               Same viewer, every page
             </h3>
-            <p>This exact viewer drops into every FindsMart product page — all 19 finds — so shoppers get the same rich 3D look everywhere in the store.</p>
+            <p>This exact viewer drops into every FindsMart product page — all 20 finds — so shoppers get the same rich 3D look everywhere in the store.</p>
           </article>
         </section>
       </div>
@@ -1959,6 +1959,27 @@
           badge: "US stock",
           howto: ["Fill with fresh water between the MIN (0.5L) and MAX (1.8L) marks.", "Put the kettle on its base and switch it on.", "Wait for it to boil — it switches itself off.", "Pour carefully; the glass body is hot after boiling."],
           specs: { "Type": "Electric glass kettle", "Capacity": "1.8L (61 oz)", "Material": "Borosilicate glass, stainless steel, BPA-free plastic", "Power": "110V, 50–60Hz, US standard plug", "Warehouse": "US warehouse" }
+        },
+        {
+          id: "led-face-mask",
+          photos: 1,
+          noVideo: true,
+          scene: "facemask",
+          cat: "Beauty",
+          cats: ["beauty"],
+          name: "LED Red-Light Therapy Face Mask",
+          accentFrom: 2,
+          tag: "A seven-colour LED light mask for at-home skincare sessions — touch-screen control, no spa visit needed.",
+          price: 64.99,
+          feats: ["Seven-colour LED light for at-home skincare sessions", "Touch-screen controller to change the light colour", "Plastic mask — light to wear", "Ships from China — delivery takes 10–23 days, so order early", "A light mask for skincare — not a medical treatment, and results vary"],
+          chipA: "Interactive 3D · drag me",
+          chipB: "Seven-colour LED light",
+          stockText: "In stock",
+          ship: "china",
+          shipText: "China warehouse · 10–23 days",
+          badge: "New",
+          howto: ["Read the instructions included with the mask before first use.", "Put the mask on and adjust the strap so it sits comfortably.", "Use the touch screen to pick a light colour.", "Use it for a short session, then remove it and store it safely."],
+          specs: { "Type": "Seven-colour LED light therapy mask", "Material": "Plastic", "Controller": "Touch screen", "Warehouse": "China warehouse", "Delivery": "10–23 days", "Use": "At-home skincare sessions — not a medical treatment" }
         }
       ];
 
@@ -2001,7 +2022,7 @@
       }
 
       /* Products without a hand-drawn stage illustration get their real
-         photo as the stage poster, so all 19 finds have a poster. */
+         photo as the stage poster, so all 20 finds have a poster. */
       (function buildPosters() {
         var host = document.getElementById("viewerPoster");
         if (!host) return;
@@ -2558,12 +2579,40 @@
         return shadowed(grp);
       }
 
+      /* ================= model: LED red-light therapy face mask ================= */
+      function buildFaceMask() {
+        var grp = new THREE.Group();
+        var shell = new THREE.Mesh(new THREE.SphereGeometry(1.05, 40, 24), std(0xf4f4f6, 0.18, { clearcoat: 0.7, clearcoatRoughness: 0.2 }));
+        shell.scale.set(1.05, 1.25, 0.42); shell.position.y = 1.0;
+        grp.add(shell);
+        var glowMat = new THREE.MeshStandardMaterial({ color: 0x2a0808, emissive: 0xff2a1a, emissiveIntensity: 1.8 });
+        var eyeL = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.42, 0.12, 0.06, 3, 0.05), glowMat);
+        eyeL.position.set(-0.38, 1.18, 0.42); eyeL.rotation.z = 0.12;
+        grp.add(eyeL);
+        var eyeR = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.42, 0.12, 0.06, 3, 0.05), glowMat);
+        eyeR.position.set(0.38, 1.18, 0.42); eyeR.rotation.z = -0.12;
+        grp.add(eyeR);
+        var mouth = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.5, 0.1, 0.06, 3, 0.04), glowMat);
+        mouth.position.set(0, 0.62, 0.4);
+        grp.add(mouth);
+        var btn = new THREE.Mesh(new THREE.CircleGeometry(0.07, 20), new THREE.MeshStandardMaterial({ color: 0x2a1408, emissive: 0xff7a1a, emissiveIntensity: 1.4 }));
+        btn.position.set(0, 1.72, 0.38);
+        grp.add(btn);
+        var strap = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.05, 10, 56), std(0x6b6f75, 0.7, {}));
+        strap.rotation.x = Math.PI / 2 - 0.25; strap.position.y = 1.0; strap.scale.set(1.05, 1, 1);
+        grp.add(strap);
+        var rimGlow = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.02, 8, 56), new THREE.MeshStandardMaterial({ color: 0x2a0808, emissive: 0xff2a1a, emissiveIntensity: 1.2 }));
+        rimGlow.rotation.x = Math.PI / 2; rimGlow.position.y = 0.08;
+        grp.add(rimGlow);
+        return shadowed(grp);
+      }
+
       /* ================= three.js scene ================= */
       var builders = { brush: buildBrush, feeder: buildBowl, warmer: buildWarmer, rope: buildRope,
         lids: buildLids, chopper: buildChopper, caddy: buildCaddy, liners: buildLiners, pads: buildPads,
         clippers: buildClippers, roller: buildRoller, bands: buildBands, lightbar: buildLightbar,
         powerbank: buildPowerbank, massager: buildMassager, projector: buildProjector, eyemask: buildEyemask,
-        curler: buildCurler, kettle: buildKettle };
+        curler: buildCurler, kettle: buildKettle, facemask: buildFaceMask };
       var glHost = $("gl"), renderer = null, scene = null, camera = null;
       var models = {}, current = -1, glOK = false;
       /* Hand-rolled orbit state (see wireOrbitInput): the camera is placed
