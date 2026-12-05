@@ -298,9 +298,10 @@
       .pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
       .pcard {
         background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
-        display: flex; flex-direction: column; transition: transform .18s ease, box-shadow .18s ease;
+        display: flex; flex-direction: column; transition: transform .18s ease, box-shadow .18s ease; cursor: pointer;
       }
       .pcard:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+      .pcard:focus-visible { outline: 3px solid var(--brand2); outline-offset: 2px; }
       .pcard .thumb { position: relative; aspect-ratio: 4 / 3; background: var(--stage); display: grid; place-items: center; overflow: hidden; }
       .pcard .thumb .thumb-art { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; }
       .pcard .thumb .thumb-art svg { width: 84%; height: 84%; }
@@ -390,6 +391,10 @@
       }
       .back-link:hover { background: var(--sel-bg); transform: translateY(-1px); }
       .hero { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(320px, 1fr); gap: 30px; align-items: stretch; }
+      /* The 3D viewer column: the stage on top, Bundle & Save directly
+         under it in the empty space below the viewer. */
+      .viewer-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+      .viewer-col .bundle { margin-top: 0; }
       .model-note { margin-top: 12px; font-size: 12.5px; color: var(--muted); font-weight: 600; display: flex; gap: 7px; align-items: center; }
       .model-note svg { flex: 0 0 auto; color: var(--brand); }
 
@@ -881,9 +886,9 @@
          Tapping the 3D side opens the full spinning viewer. If a photo
          ever fails to load, its pane hides and the 3D side takes the
          full width — never an empty frame. */
-      .gift-media { display: grid; grid-template-columns: 1fr 1fr; aspect-ratio: 16 / 9.6; overflow: hidden; background: var(--stage); }
+      .gift-media { display: grid; grid-template-columns: 1fr; aspect-ratio: 16 / 9.6; overflow: hidden; background: var(--stage); }
       .gift-media.photo-missing { grid-template-columns: 1fr; }
-      .gift-photo-pane { position: relative; overflow: hidden; background: #ffffff; border-right: 2px solid #ffffff; }
+      .gift-photo-pane { position: relative; overflow: hidden; background: #ffffff; }
       .gift-photo-pane img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
       .gift-3d-pane { background: var(--stage); display: grid; place-items: center; overflow: hidden; padding: 14px; cursor: pointer; }
       .gift-3d-pane:focus-visible { outline: 3px solid var(--brand2); outline-offset: -3px; }
@@ -1272,7 +1277,7 @@
 
         <section class="about" aria-label="Why FindsMart">
           <h2>Why FindsMart</h2>
-          <p>Practical products people actually use every day — every product page shows real photos in a sliding gallery plus a demo video, so you can see exactly what you are buying before you order. Honest prices, honest delivery times, 30-day returns.</p>
+          <p>Practical products people actually use every day — every product page shows real photos in a sliding gallery, most with a demo video, so you can see exactly what you are buying before you order. Honest prices, honest delivery times, 30-day returns.</p>
           <p class="order-note">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             <span>Order by email or WhatsApp — we reply with a secure Payoneer payment link. We never ask for card details.</span>
@@ -1286,7 +1291,7 @@
           <div class="policy-grid">
             <article class="mini-card">
               <h3>Shipping</h3>
-              <p>Every product page states its warehouse and time. US warehouse items arrive in 2–5 business days (Electric Glass Kettle: 3–7). China warehouse items take 10–20 business days, and processing adds 1–3 business days to both. Shipping is included in the price — the total you see is the total you pay. We ship to the USA, Canada and Europe.</p>
+              <p>Every product page states its warehouse and time. US warehouse items arrive in 2–5 business days (Electric Glass Kettle: 3–7). China warehouse items take 7–20 business days depending on the product — each product page states its own time. Processing adds 1–3 business days to both. Shipping is included in the price — the total you see is the total you pay. We ship to the USA, Canada and Europe.</p>
             </article>
             <article class="mini-card">
               <h3>30-day returns</h3>
@@ -1311,7 +1316,30 @@
           </button>
         </div>
         <div class="hero" id="hero">
-          <div id="productViewerSlot"></div>
+          <div class="viewer-col">
+            <div id="productViewerSlot"></div>
+            <div class="bundle" id="bundleBox">
+              <div class="bundle-head">
+                <span class="bundle-title">Bundle &amp; Save</span>
+                <span class="bundle-tiers">
+                  <span class="btier" id="btier2">Buy 2 · 5% OFF</span>
+                  <span class="btier" id="btier3">Buy 3 · 10% OFF</span>
+                </span>
+              </div>
+              <div class="bundle-row">
+                <div class="qty-ctrl">
+                  <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+                  <span id="qtyVal">1</span>
+                  <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
+                </div>
+                <div class="bundle-math">
+                  <span class="bundle-total" id="bundleTotal">$16.99</span>
+                  <span class="bundle-save" id="bundleSave">Add 1 more to save 5%</span>
+                </div>
+              </div>
+              <p class="bundle-note">Same product bundle — save on shipping: 2–3 of the same find ship in one order, one delivery. Bundle discount applies to selected products only. Maximum bundle saving is 10%.</p>
+            </div>
+          </div>
           <section class="info" aria-label="Product details">
             <div class="info-inner" id="infoInner">
               <span class="cat-pill" id="catPill">Beauty</span>
@@ -1339,27 +1367,6 @@
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg>
                 </button>
               </div>
-              <div class="bundle" id="bundleBox">
-                <div class="bundle-head">
-                  <span class="bundle-title">Bundle &amp; Save</span>
-                  <span class="bundle-tiers">
-                    <span class="btier" id="btier2">Buy 2 · 5% OFF</span>
-                    <span class="btier" id="btier3">Buy 3 · 10% OFF</span>
-                  </span>
-                </div>
-                <div class="bundle-row">
-                  <div class="qty-ctrl">
-                    <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
-                    <span id="qtyVal">1</span>
-                    <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
-                  </div>
-                  <div class="bundle-math">
-                    <span class="bundle-total" id="bundleTotal">$16.99</span>
-                    <span class="bundle-save" id="bundleSave">Add 1 more to save 5%</span>
-                  </div>
-                </div>
-                <p class="bundle-note">Same product bundle — save on shipping: 2–3 of the same find ship in one order, one delivery. Bundle discount applies to selected products only. Maximum bundle saving is 10%.</p>
-              </div>
               <p class="ship-note">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 2h8.4L22 7.9v8.4l-5.7 5.7H7.9L2 16.3V7.9z"/><circle cx="12" cy="12" r="3.2"/></svg>
                 <span>Order by email or WhatsApp — we reply with a secure Payoneer payment link. We never ask for card details.</span>
@@ -1375,9 +1382,9 @@
         <section class="media-zone" aria-label="Real photos and demo video">
           <div class="media-head">
             <h3>See it for real</h3>
-            <span class="media-note">Three real product photos and the demo video — exactly what arrives at your door.</span>
+            <span class="media-note" id="mediaNote">Real product photos and the demo video — exactly what arrives at your door.</span>
           </div>
-          <div class="media-viewport">
+          <div class="media-viewport" id="mediaViewport">
             <div class="media-track" id="mediaTrack"></div>
           </div>
           <div class="media-controls">
@@ -1529,7 +1536,7 @@
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
         <div>
           <h3>Honest delivery times</h3>
-          <p>US warehouse: 2–5 business days. China warehouse: 10–20 business days. Stated on every product.</p>
+          <p>US warehouse: 2–5 business days. China warehouse: 7–20 business days, depending on the product. Stated on every product.</p>
         </div>
       </article>
       <article class="trust-item" id="returns">
@@ -1570,6 +1577,7 @@
       var PRODUCTS = [
         {
           id: "facial-brush",
+          photos: 2,
           scene: "brush",
           cat: "Beauty",
           cats: ["beauty", "christmas"],
@@ -1590,6 +1598,7 @@
         },
         {
           id: "hand-warmer",
+          photos: 1,
           scene: "warmer",
           cat: "Christmas & Winter",
           cats: ["christmas", "home"],
@@ -1609,6 +1618,7 @@
         },
         {
           id: "jump-rope",
+          photos: 1,
           scene: "rope",
           cat: "Fitness",
           cats: ["fitness"],
@@ -1647,10 +1657,12 @@
         },
         {
           id: "veg-chopper",
+          photos: 2,
+          noVideo: true,
           scene: "chopper",
           cat: "Kitchen",
           cats: ["kitchen"],
-          name: "Manual Vegetable Chopper — 6-in-1",
+          name: "Manual Vegetable Chopper — 12-Piece Set",
           accentFrom: 2,
           tag: "Chop, dice and slice vegetables with one press — no electricity, no tears over onions, no big knife work.",
           price: 19.99,
@@ -1668,27 +1680,27 @@
           scene: "caddy",
           cat: "Kitchen",
           cats: ["kitchen", "home"],
-          name: "Stainless Steel Sink Caddy",
+          name: "Aluminium Sink Caddy",
           accentFrom: 2,
-          tag: "A rust-resistant 304 stainless caddy that keeps your sponge, brush and soap tidy and draining by the sink.",
+          tag: "A rust-proof aluminium caddy that keeps your sponge, brush and soap tidy and draining by the sink.",
           price: 14.99,
-          feats: ["304 stainless steel — resists rust at a wet sink", "Open bars drain water so sponges dry faster", "Holds sponge, brush and washing-up liquid", "Compact footprint for small sinks"],
+          feats: ["Rust-proof aluminium — built for a wet sink", "Open bars drain water so sponges dry faster", "Holds sponge, brush and washing-up liquid", "Compact footprint for small sinks"],
           chipA: "Interactive 3D · drag me",
-          chipB: "Rust-resistant 304 steel",
+          chipB: "Rust-proof aluminium",
           stockText: "In stock",
           ship: "china",
           shipText: "China warehouse · 10–20 business days",
           howto: ["Place beside or over the sink edge.", "Rest sponge and brush in the slots after washing up.", "Empty any collected water and wipe weekly."],
-          specs: { "Material": "304 stainless steel", "Holds": "Sponge, brush, soap bottle", "Care": "Wipe clean", "Use": "Kitchen or bathroom sink" }
+          specs: { "Material": "Aluminium", "Holds": "Sponge, brush, soap bottle", "Care": "Wipe clean", "Use": "Kitchen or bathroom sink" }
         },
         {
           id: "airfryer-liners",
           scene: "liners",
           cat: "Kitchen",
           cats: ["kitchen"],
-          name: "Silicone Air Fryer Liners — 2-Pack",
+          name: "Silicone Air Fryer Pot — Single",
           accentFrom: 3,
-          tag: "Reusable square 8-inch silicone liners that keep your air fryer basket clean — check your basket size before ordering.",
+          tag: "A reusable silicone pot that keeps your air fryer basket clean — check your basket size before ordering.",
           price: 17.99,
           feats: ["Keeps grease and crumbs out of the basket — less scrubbing", "Reusable, unlike single-use paper liners", "Raised ridges let air circulate under food", "Dishwasher safe"],
           chipA: "Interactive 3D · drag me",
@@ -1696,26 +1708,27 @@
           stockText: "In stock",
           ship: "china",
           shipText: "China warehouse · 10–20 business days",
-          howto: ["Measure your basket first — these fit square baskets around 8 inches.", "Place the liner in the basket and add food on top.", "Never preheat the fryer with the liner inside and empty.", "Wash or dishwasher the liner after use."],
-          specs: { "Size": "Square, approx. 8 inch — measure your basket", "Pack includes": "2 liners", "Material": "Silicone", "Care": "Dishwasher safe" }
+          howto: ["Measure your basket first to check the fit.", "Place the pot in the basket and add food on top.", "Never preheat the fryer with the pot inside and empty.", "Wash or dishwasher the pot after use."],
+          specs: { "Pack includes": "1 silicone pot", "Material": "Silicone", "Care": "Dishwasher safe" }
         },
         {
           id: "makeup-pads",
+          photos: 1,
           scene: "pads",
           cat: "Beauty",
           cats: ["beauty"],
-          name: "Reusable Makeup Remover Pads — 30-Pack",
+          name: "Reusable Makeup Remover Pads",
           accentFrom: 3,
-          tag: "Thirty soft washable pads with a wash bag — use, wash, reuse, and stop throwing a cotton pad away every day.",
+          tag: "A soft washable pad — use, wash, reuse, and stop throwing a cotton pad away every day.",
           price: 14.99,
-          feats: ["30 pads — enough for a full wash rotation", "Soft on skin for daily makeup removal", "Comes with a mesh wash bag", "Replaces hundreds of single-use cotton pads"],
+          feats: ["Washable and reusable — use it again and again", "Soft on skin for daily makeup removal", "Machine washable for easy cleaning", "Replaces hundreds of single-use cotton pads"],
           chipA: "Interactive 3D · drag me",
           chipB: "Use, wash, reuse",
           stockText: "In stock",
           ship: "china",
           shipText: "China warehouse · 10–20 business days",
-          howto: ["Wet a pad and add your usual cleanser or remover.", "Wipe gently over the face.", "Put used pads in the wash bag and machine-wash.", "Air-dry and reuse."],
-          specs: { "Pack includes": "30 pads + mesh wash bag", "Material": "Soft microfibre", "Care": "Machine wash in the bag provided", "Use": "Makeup removal, toner, cleansing" }
+          howto: ["Wet the pad and add your usual cleanser or remover.", "Wipe gently over the face.", "Machine-wash after use.", "Air-dry and reuse."],
+          specs: { "Pack includes": "1 reusable pad", "Care": "Machine wash, air-dry", "Use": "Makeup removal, toner, cleansing" }
         },
         {
           id: "slow-feeder",
@@ -1726,7 +1739,7 @@
           accentFrom: 3,
           tag: "A maze-pattern bowl that makes fast eaters slow down and work for their food at every meal.",
           price: 14.99,
-          feats: ["Maze ridges slow down speedy eaters", "Sturdy PP base grips the floor — less sliding", "Works with dry, wet and raw food", "Dishwasher safe for easy cleaning"],
+          feats: ["Maze ridges slow down speedy eaters", "Available in Green, Pink or Orange", "Sturdy PP base grips the floor — less sliding", "Works with dry, wet and raw food", "Dishwasher safe for easy cleaning"],
           chipA: "Interactive 3D · drag me",
           chipB: "Maze slows fast eaters",
           stockText: "In stock",
@@ -1734,10 +1747,11 @@
           shipText: "China warehouse · 10–20 business days",
           badge: "Kids & pets love it",
           howto: ["Place the bowl on a flat floor surface.", "Spread your dog’s usual food through the maze.", "Let your dog eat at their new slower pace.", "Wash by hand or in the dishwasher after meals."],
-          specs: { "Size": "Medium — check your dog’s portion size", "Material": "PP plastic", "Care": "Dishwasher safe", "Use": "Dogs that eat too fast" }
+          specs: { "Size": "Medium — check your dog’s portion size", "Material": "PP plastic", "Colour": "Green, Pink or Orange", "Care": "Dishwasher safe", "Use": "Dogs that eat too fast" }
         },
         {
           id: "nail-clippers",
+          photos: 2,
           scene: "clippers",
           cat: "Pet",
           cats: ["pet"],
@@ -1756,6 +1770,7 @@
         },
         {
           id: "hair-roller",
+          photos: 1,
           scene: "roller",
           cat: "Pet",
           cats: ["pet", "christmas"],
@@ -1774,28 +1789,30 @@
         },
         {
           id: "resistance-bands",
+          photos: 2,
           scene: "bands",
           cat: "Fitness",
           cats: ["fitness", "christmas"],
-          name: "Resistance Bands Set — 5-Pack, Latex-Free",
+          name: "Resistance Bands Set — 5-Pack",
           accentFrom: 2,
-          tag: "Five loop bands in different strengths for home workouts — latex-free, so they suit sensitive skin.",
+          tag: "Five loop bands in different strengths for home workouts — a full gym that fits in your pocket.",
           price: 16.99,
-          feats: ["Five strengths from light to extra-heavy", "Latex-free material", "Full-body workouts with zero bulky equipment", "Fits in a pocket or gym bag"],
+          feats: ["Five strengths from light to extra-heavy", "Stretchy latex elastic bands", "Full-body workouts with zero bulky equipment", "Fits in a pocket or gym bag"],
           chipA: "Interactive 3D · drag me",
           chipB: "Five strengths in one set",
           stockText: "In stock",
           ship: "china",
           shipText: "China warehouse · 10–20 business days",
           howto: ["Start with the lightest band and learn the movement.", "Anchor the band under your feet or around your legs as the exercise requires.", "Move up a strength as it gets easy.", "Check bands for nicks before each use and replace if damaged."],
-          specs: { "Pack includes": "5 loop bands, assorted strengths", "Material": "Latex-free elastic", "Use": "Home workouts, physio exercises, travel", "Care": "Keep out of direct sunlight" }
+          specs: { "Pack includes": "5 loop bands, assorted strengths", "Material": "Latex elastic", "Use": "Home workouts, physio exercises, travel", "Care": "Keep out of direct sunlight" }
         },
         {
           id: "led-light-bar",
+          photos: 2,
           scene: "lightbar",
           cat: "Home",
           cats: ["home", "christmas"],
-          name: "Motion-Sensor LED Light Bar — 30cm",
+          name: "Motion-Sensor LED Light Bar — 19cm",
           accentFrom: 3,
           tag: "A rechargeable light bar that switches on when you walk past — perfect for hallways, stairs and under cabinets.",
           price: 16.99,
@@ -1806,7 +1823,7 @@
           ship: "china",
           shipText: "China warehouse · 10–20 business days",
           howto: ["Charge with the included USB cable.", "Stick the mounting strip where you want light.", "Click the bar onto the magnet and set it to AUTO.", "Walk past to test the sensor."],
-          specs: { "Length": "30 cm", "Sensor": "Motion sensor with auto mode", "Power": "USB rechargeable", "Mounting": "Magnetic strip included" }
+          specs: { "Length": "19 cm", "Sensor": "Motion sensor with auto mode", "Power": "USB rechargeable", "Mounting": "Magnetic strip included" }
         },
         {
           id: "power-bank",
@@ -1859,7 +1876,7 @@
           stockText: "In stock",
           ship: "china7",
           shipText: "China warehouse · 7–13 business days",
-          howto: ["Plug the USB connector into any USB port or charger.", "Bend the flexible neck to aim at your ceiling or wall.", "Press the button on the lamp head to switch it on or change the colour.", "Unplug when you are done."],
+          howto: ["Plug the USB connector into any USB port or charger.", "Bend the flexible neck to aim at your ceiling or wall.", "Plug in via USB to switch it on.", "Unplug when you are done."],
           specs: { "Type": "USB LED star projector light", "Power": "USB — plug into any USB port", "Projection": "Stars on ceiling or wall", "Use": "Bedroom night light, home decor, Christmas gift" }
         },
         {
@@ -1887,17 +1904,17 @@
           cats: ["beauty"],
           name: "Auto Rotating Curling Iron",
           accentFrom: 2,
-          tag: "A 2-in-1 automatic curling iron and straightener — the rotating ceramic barrel curls for you, and it opens flat to straighten.",
+          tag: "An automatic curling iron — the rotating ceramic barrel curls for you.",
           price: 34.99,
-          feats: ["Auto-rotating ceramic barrel — the barrel turns and winds the hair for you", "2-in-1: curls with the rotating barrel, straightens with the flat plates", "Negative ion ceramic for smooth, shiny-looking hair", "3 heat settings (160°C, 180°C, 200°C) — pick what suits your hair"],
+          feats: ["Auto-rotating ceramic barrel — the barrel turns and winds the hair for you", "Rotate-direction buttons — curl left or right", "Negative ion ceramic for smooth, shiny-looking hair", "3 heat settings (160°C, 180°C, 200°C) — pick what suits your hair"],
           chipA: "Interactive 3D · drag me",
           chipB: "The barrel curls for you",
           stockText: "In stock",
           ship: "china7",
           shipText: "China warehouse · 7–13 business days",
           badge: "New",
-          howto: ["Plug in and press the power button to heat up.", "Choose a heat setting for your hair type.", "For curls: place a section of hair in the barrel and press the rotate button.", "For straight hair: open the barrel flat and glide it down the hair slowly."],
-          specs: { "Type": "2-in-1 automatic curling iron + straightener", "Barrel": "Ceramic, auto-rotating, negative ion", "Heat settings": "3 levels: 160°C, 180°C, 200°C", "Power": "110–220V, US plug" }
+          howto: ["Plug in and press the power button to heat up.", "Choose a heat setting for your hair type.", "For curls: place a section of hair in the barrel and press the rotate button.", "Release the curl and let it cool before styling."],
+          specs: { "Type": "Automatic curling iron", "Barrel": "Ceramic, auto-rotating, negative ion", "Heat settings": "3 levels: 160°C, 180°C, 200°C", "Power": "110–220V, US plug" }
         },
         {
           id: "electric-kettle",
@@ -1920,7 +1937,7 @@
         }
       ];
 
-      var FAQS = [{"q": "How do I pay?", "a": "Add items to your cart, fill in your name and address, and send the order by WhatsApp or email. We reply with a secure Payoneer payment link for the exact total. We never ask for card details on this site or by message."}, {"q": "How long will my order take?", "a": "It depends on the warehouse, and every product page says which one it ships from. US warehouse items take 2–5 business days (Rechargeable Hand Warmer) or 3–7 business days (Electric Glass Kettle). China warehouse items take 10–20 business days. Processing adds 1–3 business days to both."}, {"q": "Can I get my order before Christmas?", "a": "Only for US-warehouse stock, and only if you order by 10–12 December. China-warehouse orders placed in December will most likely arrive after Christmas — we label those as winter and New Year gifts rather than promise something we cannot guarantee."}, {"q": "How do I track my order?", "a": "Once your parcel ships (1–3 business days after payment), we send your tracking number by email and WhatsApp. Enter it on the carrier’s tracking page or a free tracker such as 17track or ParcelsApp to follow it to your door."}, {"q": "What if my item arrives damaged or wrong?", "a": "Send us a photo on WhatsApp or email within 7 days of delivery. We will offer a replacement or a full refund — you will not need to post a broken item back to us."}, {"q": "Can I return something I changed my mind about?", "a": "Yes — you have 30 days from delivery. Items should be unused and in their original packaging where possible. Message us and we will guide you through the return. For hygiene reasons, opened personal-care items can only be returned if faulty."}, {"q": "Is shipping included in the price?", "a": "Yes. The price you see is the total you pay — shipping is already included, and the cart total is exactly what the Payoneer link will ask for."}, {"q": "Which countries do you ship to?", "a": "We currently ship to the USA, Canada and Europe. Delivery to Canada and Europe can take 2–3 days longer than the US times shown."}];
+      var FAQS = [{"q": "How do I pay?", "a": "Add items to your cart, fill in your name and address, and send the order by WhatsApp or email. We reply with a secure Payoneer payment link for the exact total. We never ask for card details on this site or by message."}, {"q": "How long will my order take?", "a": "It depends on the warehouse, and every product page says which one it ships from. US warehouse items take 2–5 business days (Rechargeable Hand Warmer) or 3–7 business days (Electric Glass Kettle). China warehouse items take 7–20 business days depending on the product — each product page states its own time. Processing adds 1–3 business days to both."}, {"q": "Can I get my order before Christmas?", "a": "Only for US-warehouse stock, and only if you order by 10–12 December. China-warehouse orders placed in December will most likely arrive after Christmas — we label those as winter and New Year gifts rather than promise something we cannot guarantee."}, {"q": "How do I track my order?", "a": "Once your parcel ships (1–3 business days after payment), we send your tracking number by email and WhatsApp. Enter it on the carrier’s tracking page or a free tracker such as 17track or ParcelsApp to follow it to your door."}, {"q": "What if my item arrives damaged or wrong?", "a": "Send us a photo on WhatsApp or email within 7 days of delivery. We will offer a replacement or a full refund — you will not need to post a broken item back to us."}, {"q": "Can I return something I changed my mind about?", "a": "Yes — you have 30 days from delivery. Items should be unused and in their original packaging where possible. Message us and we will guide you through the return. For hygiene reasons, opened personal-care items can only be returned if faulty."}, {"q": "Is shipping included in the price?", "a": "Yes. The price you see is the total you pay — shipping is already included, and the cart total is exactly what the Payoneer link will ask for."}, {"q": "Which countries do you ship to?", "a": "We currently ship to the USA, Canada and Europe. Delivery to Canada and Europe can take 2–3 days longer than the US times shown."}];
 
       /* ================= small helpers ================= */
       function $(id) { return document.getElementById(id); }
@@ -2973,7 +2990,7 @@
         new IntersectionObserver(function (entries) { stageVisible = entries[0].isIntersecting; }, { threshold: 0.02 }).observe(viewerCard);
       }
       var modal = $("productModal");
-      var modalOpen = false, modalClosing = false;
+      var modalOpen = false, modalClosing = false, modalPushed = false;
       function openModal() {
         if (modalOpen) return;
         modalOpen = true;
@@ -2984,13 +3001,29 @@
         document.body.style.overflow = "hidden";
         void modal.offsetWidth; // start from the offset state, then animate in
         modal.classList.add("open");
+        // The popup counts as a page in the browser history: pressing
+        // Back closes the popup and returns to the shop grid instead
+        // of leaving the website entirely.
+        try { history.pushState({ findsmartModal: true }, ""); modalPushed = true; } catch (err) { modalPushed = false; }
         pauseAuto(1200);
         requestAnimationFrame(resizeGL);
         setTimeout(resizeGL, 60);
       }
-      function closeModal() {
+      function closeModal(fromPop) {
         if (!modalOpen || modalClosing) return;
         modalClosing = true;
+        // Closing by X, Escape, overlay click or "Back to shop" undoes
+        // the history entry the popup pushed, so the next Back press
+        // leaves the shop grid instead of the whole site. The popstate
+        // that follows is ignored because the close is already running.
+        // A close that came FROM a popstate (browser Back) has no entry
+        // left to undo, so it just closes.
+        if (modalPushed && !fromPop) {
+          modalPushed = false;
+          try { history.back(); } catch (err) {}
+        } else {
+          modalPushed = false;
+        }
         document.body.setAttribute("data-screen", "home");
         modal.classList.add("closing");
         modal.classList.remove("open");
@@ -3003,6 +3036,7 @@
           viewerCard.classList.add("hero-size");
           homeSlot.appendChild(viewerCard);
           pauseAuto(1200);
+          if (typeof mediaPause === "function") mediaPause();
           requestAnimationFrame(resizeGL);
           setTimeout(resizeGL, 60);
         }, REDUCED ? 30 : 340);
@@ -3015,6 +3049,15 @@
       $("backHome").addEventListener("click", function () { goScreen("home"); });
       $("modalClose").addEventListener("click", function () { closeModal(); });
       modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+      window.addEventListener("popstate", function () {
+        if (!modalOpen || modalClosing) return;
+        // If the delivery-details form is open on top of the popup, this
+        // Back press was spent while the form was up: the history entry
+        // is already gone, so forget it and leave the popup open behind
+        // the form instead of closing it out from under the visitor.
+        if (coOpen) { modalPushed = false; return; }
+        closeModal(true);
+      });
       $("hcView").addEventListener("click", function () { openProduct(current); });
       $("shopAllBtn").addEventListener("click", function () { openProduct(current); });
       document.querySelectorAll("[data-nav]").forEach(function (a) {
@@ -3065,9 +3108,19 @@
         var row = document.createElement("div"); row.className = "prow";
         var pr = document.createElement("span"); pr.className = "pprice"; pr.textContent = money(p.price);
         var vb = document.createElement("button"); vb.type = "button"; vb.className = "pview"; vb.textContent = "View in 3D";
-        vb.addEventListener("click", function () { openProduct(i); });
+        vb.addEventListener("click", function (e) { e.stopPropagation(); openProduct(i); });
         row.appendChild(pr); row.appendChild(vb);
         bodyEl.appendChild(cat); bodyEl.appendChild(nm); bodyEl.appendChild(stk); bodyEl.appendChild(row);
+        /* The whole card opens the product popup — photo, name or price,
+           not just the "View in 3D" button. The button stops the click
+           bubbling up so one tap never opens the popup twice. */
+        card.setAttribute("role", "button");
+        card.tabIndex = 0;
+        card.setAttribute("aria-label", "View " + p.name);
+        card.addEventListener("click", function () { openProduct(i); });
+        card.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProduct(i); }
+        });
         card.appendChild(thumb); card.appendChild(bodyEl);
         pgrid.appendChild(card);
         gridCards.push(card);
@@ -3613,7 +3666,9 @@
         var p = PRODUCTS[i];
         var slide = document.createElement("div"); slide.className = "gift-slide";
         var card = document.createElement("article"); card.className = "gift-card";
-        /* Dual view: real photo + interactive 3D, side by side. */
+        /* Photo only: the original product photo, full width. The
+           interactive 3D lives in the main viewer and in the product
+           popup, so the gift slides stay clean and honest. */
         var th = document.createElement("div"); th.className = "gift-media";
         var photoPane = document.createElement("div"); photoPane.className = "gift-photo-pane";
         var photo = document.createElement("img");
@@ -3621,30 +3676,13 @@
         photo.alt = p.name + " — real product photo";
         photo.loading = "lazy";
         photo.addEventListener("error", function () {
-          // No photo, no empty frame: the pane goes away and the 3D
-          // side (illustration, then the live still) takes full width.
-          photoPane.style.display = "none";
-          th.classList.add("photo-missing");
+          // No photo, no empty frame: the whole media block goes away
+          // and the card keeps its name, price and order button.
+          th.style.display = "none";
         });
         var photoTag = document.createElement("span"); photoTag.className = "gift-pane-tag"; photoTag.textContent = "Real photo";
         photoPane.appendChild(photo); photoPane.appendChild(photoTag);
-        var pane3d = document.createElement("div"); pane3d.className = "gift-3d-pane";
-        pane3d.setAttribute("role", "button"); pane3d.tabIndex = 0;
-        pane3d.setAttribute("aria-label", "Spin " + p.name + " in interactive 3D");
-        var artWrap = document.createElement("div"); artWrap.className = "gift-3d-art";
-        var art = artClone(i);
-        if (art) artWrap.appendChild(art);
-        var g3 = document.createElement("img");
-        g3.setAttribute("data-gift3d", i); g3.className = "gift-3d-img";
-        g3.alt = ""; g3.style.display = "none";
-        var tag3d = document.createElement("span"); tag3d.className = "gift-pane-tag"; tag3d.textContent = "Interactive 3D";
-        var hint3d = document.createElement("span"); hint3d.className = "gift-3d-hint"; hint3d.textContent = "Tap to spin · 360°";
-        pane3d.appendChild(artWrap); pane3d.appendChild(g3); pane3d.appendChild(tag3d); pane3d.appendChild(hint3d);
-        pane3d.addEventListener("click", function () { openProduct(i); });
-        pane3d.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProduct(i); }
-        });
-        th.appendChild(photoPane); th.appendChild(pane3d);
+        th.appendChild(photoPane);
         var body = document.createElement("div"); body.className = "gift-body";
         var cat = document.createElement("span"); cat.className = "gift-cat"; cat.textContent = p.cat + " · Gift pick";
         var nm = document.createElement("span"); nm.className = "gift-name"; nm.textContent = p.name;
@@ -3765,40 +3803,60 @@
         });
       }
 
-      /* ---- product media: 3 real photos + the demo video, one slide each ---- */
+      /* ---- product media: real photos + the demo video (where one exists),
+         one slide each. Photo counts vary per product (some listings keep
+         only the photos that match the real item), so the slide count is
+         built from p.photos, and products with no true demo video set
+         noVideo and get no video slide. ---- */
       var mediaIdx = 0, mediaCount = 0;
       function renderMedia(i) {
         var p = PRODUCTS[i];
         var track = $("mediaTrack"), dots = $("mediaDots");
         track.innerHTML = ""; dots.innerHTML = "";
-        [1, 2, 3].forEach(function (n) {
-          var fig = document.createElement("figure"); fig.className = "media-slide";
-          var img = document.createElement("img");
-          img.src = photoOf(p, n);
-          img.alt = p.name + " — real photo " + n + " of 3";
-          if (n > 1) img.loading = "lazy";
-          fig.appendChild(img);
-          track.appendChild(fig);
-        });
-        var vfig = document.createElement("figure"); vfig.className = "media-slide";
-        var vid = document.createElement("video");
-        vid.controls = true; vid.playsInline = true; vid.preload = "none";
-        vid.poster = photoOf(p, 1);
-        vid.src = "assets/videos/" + p.id + ".mp4";
-        vid.setAttribute("aria-label", p.name + " — demo video");
-        vfig.appendChild(vid);
-        track.appendChild(vfig);
-        mediaCount = 4;
+        var photoCount = p.photos || 3;
+        var hasVideo = !p.noVideo;
+        for (var n = 1; n <= photoCount; n++) {
+          (function (n) {
+            var fig = document.createElement("figure"); fig.className = "media-slide";
+            var img = document.createElement("img");
+            img.src = photoOf(p, n);
+            img.alt = p.name + " — real photo " + n + " of " + photoCount;
+            // Photos load eagerly: lazy loading left slides 2 and 3 blank
+            // on phones, so the gallery looked stuck on the first photo
+            // even though the track itself moved.
+            fig.appendChild(img);
+            track.appendChild(fig);
+          })(n);
+        }
+        if (hasVideo) {
+          var vfig = document.createElement("figure"); vfig.className = "media-slide";
+          var vid = document.createElement("video");
+          vid.controls = true; vid.playsInline = true; vid.preload = "none";
+          vid.poster = photoOf(p, 1);
+          vid.src = "assets/videos/" + p.id + ".mp4";
+          vid.setAttribute("aria-label", p.name + " — demo video");
+          vid.addEventListener("play", mediaPause);
+          vid.addEventListener("pause", mediaRestart);
+          vid.addEventListener("ended", mediaRestart);
+          vfig.appendChild(vid);
+          track.appendChild(vfig);
+        }
+        mediaCount = photoCount + (hasVideo ? 1 : 0);
+        var note = $("mediaNote");
+        if (note) note.textContent = hasVideo
+          ? "Real product photos and the demo video — exactly what arrives at your door."
+          : "Real product photos — exactly what arrives at your door.";
         for (var si = 0; si < mediaCount; si++) {
           (function (n) {
             var d = document.createElement("button");
             d.type = "button"; d.className = "gift-dot" + (n === 0 ? " on" : "");
-            d.setAttribute("aria-label", "Show media " + (n + 1) + " of 4");
-            d.addEventListener("click", function () { mediaShow(n); });
+            d.setAttribute("aria-label", "Show media " + (n + 1) + " of " + mediaCount);
+            d.addEventListener("click", function () { mediaShow(n); mediaRestart(); });
             dots.appendChild(d);
           })(si);
         }
         mediaShow(0);
+        mediaRestart();
       }
       function mediaShow(n) {
         if (!mediaCount) return;
@@ -3810,8 +3868,52 @@
         });
         $("mediaTrack").querySelectorAll("video").forEach(function (v) { if (!v.paused) v.pause(); });
       }
-      $("mediaPrev").addEventListener("click", function () { mediaShow(mediaIdx - 1); });
-      $("mediaNext").addEventListener("click", function () { mediaShow(mediaIdx + 1); });
+      $("mediaPrev").addEventListener("click", function () { mediaShow(mediaIdx - 1); mediaRestart(); });
+      $("mediaNext").addEventListener("click", function () { mediaShow(mediaIdx + 1); mediaRestart(); });
+
+      /* ---- media gallery swipe + auto-advance ----
+         Arrows and dots move the track, but on phones the natural move
+         is a swipe, so the viewport answers horizontal drags too, and
+         the gallery advances on its own every 4.5s while the popup is
+         open — pausing on hover, focus, touch, while the demo video
+         plays and while the delivery form is open. Any manual move
+         restarts the timer. */
+      var mediaTimer = null;
+      function mediaVideoPlaying() {
+        var v = $("mediaTrack").querySelector("video");
+        return !!(v && !v.paused);
+      }
+      function mediaPlay() {
+        if (REDUCED || mediaTimer) return;
+        mediaTimer = setInterval(function () {
+          if (document.hidden || coOpen || !modalOpen || mediaVideoPlaying()) return;
+          mediaShow(mediaIdx + 1);
+        }, 4500);
+      }
+      function mediaPause() {
+        if (mediaTimer) { clearInterval(mediaTimer); mediaTimer = null; }
+      }
+      function mediaRestart() { mediaPause(); mediaPlay(); }
+      (function wireMediaSwipe() {
+        var vp = $("mediaViewport");
+        if (!vp) return;
+        var sx = 0, sy = 0, swiping = false;
+        vp.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; swiping = true; mediaPause(); });
+        vp.addEventListener("pointerup", function (e) {
+          if (!swiping) return;
+          swiping = false;
+          var dx = e.clientX - sx, dy = e.clientY - sy;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) mediaShow(mediaIdx + 1); else mediaShow(mediaIdx - 1);
+          }
+          mediaRestart();
+        });
+        vp.addEventListener("pointercancel", function () { swiping = false; mediaRestart(); });
+        vp.addEventListener("pointerenter", mediaPause);
+        vp.addEventListener("pointerleave", mediaRestart);
+        vp.addEventListener("focusin", mediaPause);
+        vp.addEventListener("focusout", mediaRestart);
+      })();
 
       /* ---- how to use + specs, straight from the real store data ---- */
       function renderDetails(p) {
