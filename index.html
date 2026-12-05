@@ -78,7 +78,7 @@
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
-      html { background: #faf7f2; }
+      html { background: #faf7f2; scrollbar-gutter: stable; }
       body {
         font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
         background: transparent;
@@ -170,6 +170,23 @@
         box-shadow: 0 10px 24px -10px rgba(23, 33, 28, .35);
         font-weight: 700; font-size: 13px; line-height: 1.45;
       }
+      /* Explicit zoom controls on the 3D stage: the wheel no longer zooms
+         (it scrolls the page), so zoom lives on these buttons plus pinch. */
+      .viewer-zoom {
+        position: absolute; right: 14px; bottom: 14px; z-index: 7;
+        display: flex; flex-direction: column; gap: 8px;
+      }
+      .viewer-zoom button {
+        width: 42px; height: 42px; border-radius: 50%;
+        border: 1px solid rgba(217, 154, 6, .55);
+        background: rgba(255, 255, 255, .94); color: var(--brand-deep);
+        font-size: 22px; font-weight: 800; line-height: 1;
+        display: grid; place-items: center;
+        box-shadow: 0 8px 18px -6px rgba(20, 12, 0, .5);
+        transition: transform .15s ease, background .15s ease;
+      }
+      .viewer-zoom button:hover { background: var(--gold-grad); color: var(--gold-text); transform: translateY(-1px); }
+      .viewer-zoom button:active { transform: scale(.94); }
       /* Instant product poster: painted with the page, before any 3D exists.
          The live canvas fades it out only once WebGL is really rendering,
          so the stage is never empty — with or without 3D. */
@@ -332,7 +349,7 @@
       .pcard .thumb { position: relative; aspect-ratio: 4 / 3; background: var(--stage); display: grid; place-items: center; overflow: hidden; }
       .pcard .thumb .thumb-art { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; }
       .pcard .thumb .thumb-art svg { width: 84%; height: 84%; }
-      .pcard .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+      .pcard .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; filter: drop-shadow(0 10px 14px rgba(20, 12, 0, .38)); }
       .pcard .thumb .thumb-fallback { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 34px; color: var(--brand); opacity: .5; padding: 20px; text-align: center; }
       .pcard .pbody { padding: 15px 16px 17px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
       .pcard .pcat { font-size: 11.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--brand); }
@@ -676,7 +693,10 @@
 
       /* ---------- routine builder ---------- */
       .routine-zone { margin-top: 42px; }
-      .routine-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      /* Four ready-made routines: four cards in one row on desktop, a
+         balanced 2x2 on tablets, one column on phones — never a lone
+         card stranded on its own row with the rest of the row empty. */
+      .routine-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
       .routine-card {
         background: var(--card); border: 1px solid var(--line); border-radius: 22px;
         box-shadow: var(--shadow); padding: 22px; display: flex; flex-direction: column; gap: 11px;
@@ -703,6 +723,9 @@
       .routine-total { font-family: "Bricolage Grotesque", sans-serif; font-size: 18px; font-weight: 800; }
       .routine-btn { justify-content: center; }
 
+      @media (max-width: 1080px) {
+        .routine-grid { grid-template-columns: repeat(2, 1fr); }
+      }
       @media (max-width: 920px) {
         .routine-grid { grid-template-columns: 1fr; }
         .wall-grid { grid-template-columns: 1fr; }
@@ -902,6 +925,53 @@
         .co-overlay { padding: 10px; }
         .co-panel { padding: 18px 16px 20px; }
       }
+      /* ---------- cart drawer (header cart button) ---------- */
+      .cart-overlay {
+        position: fixed; inset: 0; z-index: 80;
+        background: rgba(36, 28, 8, .52); backdrop-filter: blur(3px);
+        opacity: 0; transition: opacity .28s ease;
+      }
+      .cart-overlay.open { opacity: 1; }
+      .cart-panel {
+        position: absolute; top: 0; right: 0; bottom: 0;
+        width: min(430px, 94vw); background: var(--bg);
+        border-left: 1px solid var(--line);
+        box-shadow: -30px 0 70px -20px rgba(36, 28, 8, .5);
+        padding: 20px 22px 24px; overflow-y: auto;
+        transform: translateX(102%); transition: transform .32s cubic-bezier(.2, .85, .3, 1);
+        display: flex; flex-direction: column; gap: 16px;
+      }
+      .cart-overlay.open .cart-panel { transform: none; }
+      .cart-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .cart-head h3 { font-family: "Bricolage Grotesque", sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+      .cart-lines { display: grid; gap: 10px; }
+      .cart-line {
+        display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center;
+        background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 11px 13px;
+      }
+      .cart-line .cl-name { font-size: 14px; font-weight: 800; line-height: 1.35; }
+      .cart-line .cl-qty { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+      .cart-line .cl-price { font-family: "Bricolage Grotesque", sans-serif; font-size: 15px; font-weight: 800; white-space: nowrap; }
+      .cart-line .cl-remove {
+        grid-column: 2; grid-row: 1 / span 2; border: none; background: transparent;
+        color: var(--muted); font-size: 18px; font-weight: 800; line-height: 1; padding: 6px;
+        border-radius: 8px; min-height: 32px; min-width: 32px;
+      }
+      .cart-line .cl-remove:hover { background: #fdf3f2; color: #a1261b; }
+      .cart-empty { text-align: center; padding: 34px 12px 26px; display: grid; gap: 10px; justify-items: center; }
+      .cart-empty .ce-icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--sel-bg); color: var(--brand); }
+      .cart-empty h4 { font-family: "Bricolage Grotesque", sans-serif; font-size: 19px; font-weight: 800; }
+      .cart-empty p { font-size: 14px; line-height: 1.55; color: var(--muted); font-weight: 600; max-width: 34ch; }
+      .cart-foot { margin-top: auto; display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+      .cart-total { display: flex; align-items: baseline; justify-content: space-between; font-size: 15px; font-weight: 800; }
+      .cart-total b { font-family: "Bricolage Grotesque", sans-serif; font-size: 24px; }
+      .cart-checkout { justify-content: center; min-height: 50px; }
+      .cart-continue {
+        border: 1.5px solid var(--brand); background: transparent; color: var(--brand);
+        font-size: 13.5px; font-weight: 800; border-radius: 12px; padding: 10px 14px; min-height: 44px;
+      }
+      .cart-continue:hover { background: var(--sel-bg); }
+      @media (prefers-reduced-motion: reduce) { .cart-overlay, .cart-panel { transition: none; } }
       .gift-card {
         background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
         display: flex; flex-direction: column; transition: transform .18s ease, box-shadow .18s ease;
@@ -915,8 +985,11 @@
          full width — never an empty frame. */
       .gift-media { display: grid; grid-template-columns: 1fr; aspect-ratio: 16 / 9.6; overflow: hidden; background: var(--stage); }
       .gift-media.photo-missing { grid-template-columns: 1fr; }
-      .gift-photo-pane { position: relative; overflow: hidden; background: #ffffff; }
-      .gift-photo-pane img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+      /* Real photos are square; the slide is wide. Contain shows the
+         whole product instead of cropping its top and bottom away, on
+         the same dark-gold stage as the 3D view. */
+      .gift-photo-pane { position: relative; overflow: hidden; background: var(--stage); }
+      .gift-photo-pane img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
       .gift-3d-pane { background: var(--stage); display: grid; place-items: center; overflow: hidden; padding: 14px; cursor: pointer; }
       .gift-3d-pane:focus-visible { outline: 3px solid var(--brand2); outline-offset: -3px; }
       .gift-3d-art { position: absolute; inset: 0; display: grid; place-items: center; padding: 14px; }
@@ -987,9 +1060,9 @@
       .media-head { display: flex; align-items: baseline; gap: 8px 14px; flex-wrap: wrap; margin-bottom: 12px; }
       .media-head h3 { font-family: "Bricolage Grotesque", sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
       .media-note { font-size: 13px; font-weight: 600; color: var(--muted); }
-      .media-viewport { overflow: hidden; border-radius: 18px; border: 1px solid var(--line); background: #ffffff; }
+      .media-viewport { overflow: hidden; border-radius: 18px; border: 1px solid var(--line); background: var(--stage); box-shadow: inset 0 0 0 1px rgba(217, 154, 6, .22); }
       .media-track { display: flex; transition: transform .5s cubic-bezier(.2, .85, .3, 1); will-change: transform; }
-      .media-slide { flex: 0 0 100%; min-width: 0; margin: 0; display: grid; place-items: center; background: #ffffff; }
+      .media-slide { flex: 0 0 100%; min-width: 0; margin: 0; display: grid; place-items: center; background: transparent; }
       .media-slide img, .media-slide video { width: 100%; height: auto; max-height: 520px; object-fit: contain; display: block; }
       .media-slide video { background: #14100a; }
       .media-controls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }
@@ -1126,6 +1199,10 @@
         <span class="spark s5"></span>
       </div>
       <div class="gl-fallback" id="glFallback">3D could not start on this device — showing the product preview instead. Drag sideways on the preview to browse the finds.</div>
+      <div class="viewer-zoom" id="viewerZoom" role="group" aria-label="Zoom the 3D view">
+        <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+        <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+      </div>
     </section>
 
     <!-- ============ SCREEN 1 · HOMEPAGE ============ -->
@@ -1161,7 +1238,7 @@
             </div>
             <span class="hint">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><path d="M2 12h20"/><path d="M12 2v20"/></svg>
-              <span id="dragHintText">Drag to spin · Pinch or scroll to zoom</span>
+              <span id="dragHintText">Drag to spin · Pinch or use + − to zoom</span>
             </span>
           </aside>
         </div>
@@ -1544,6 +1621,24 @@
             <a class="btn-ghost" id="coMail" href="#">Order by email instead</a>
             <button class="btn-ghost" id="coDone" type="button">Done</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ cart drawer (header cart button) ============ -->
+    <div class="cart-overlay" id="cartModal" hidden role="dialog" aria-modal="true" aria-label="Shopping cart">
+      <div class="cart-panel">
+        <div class="cart-head">
+          <h3>Your cart</h3>
+          <button class="modal-close" id="cartClose" type="button" aria-label="Close cart">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="cart-lines" id="cartLines"></div>
+        <div class="cart-foot" id="cartFoot">
+          <div class="cart-total"><span>Total</span><b id="cartTotal">$0.00</b></div>
+          <button class="btn-view cart-checkout" id="cartCheckout" type="button">Checkout</button>
+          <button class="cart-continue" id="cartContinue" type="button">Continue shopping</button>
         </div>
       </div>
     </div>
@@ -2263,82 +2358,164 @@
 
       /* ================= model: stainless sink caddy ================= */
       function buildCaddy() {
+        // The real product (see its photo): a gunmetal wire basket with a
+        // solid base tray, dense side rails, a yellow sponge, a spray
+        // bottle with a yellow trigger, and a steel scrubber — not a thin
+        // bright-silver wireframe.
         var grp = new THREE.Group();
-        var steel = std(0xb9c0c7, 0.28, { metalness: 0.85, clearcoat: 0.3 });
+        var steel = std(0x6a6f75, 0.32, { metalness: 0.7, clearcoat: 0.25 });
+        var dark = std(0x4a4e54, 0.35, { metalness: 0.7 });
+        var tray = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.06, 1.02), dark);
+        tray.position.y = 0.04;
+        grp.add(tray);
         var base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.07, 0.95), steel);
-        base.position.y = 0.06;
+        base.position.y = 0.1;
         grp.add(base);
         function bar(x1, y1, z1, x2, y2, z2) {
           var a = new THREE.Vector3(x1, y1, z1), b = new THREE.Vector3(x2, y2, z2);
           var len = a.distanceTo(b);
-          var m = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, len, 10), steel);
+          var m = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, len, 10), steel);
           m.position.copy(a).lerp(b, 0.5);
           m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
           grp.add(m);
         }
         var xs = [-0.8, 0.8], zs = [-0.42, 0.42];
-        xs.forEach(function (x) { zs.forEach(function (z) { bar(x, 0.08, z, x, 0.85, z); }); });
-        [0.85, 0.5].forEach(function (y) {
+        xs.forEach(function (x) { zs.forEach(function (z) { bar(x, 0.12, z, x, 0.88, z); }); });
+        // Dense verticals along both long sides so the basket reads solid.
+        [-0.4, 0, 0.4].forEach(function (x) {
+          zs.forEach(function (z) { bar(x, 0.12, z, x, 0.88, z); });
+        });
+        [0.88, 0.55, 0.3].forEach(function (y) {
           bar(-0.8, y, -0.42, 0.8, y, -0.42); bar(-0.8, y, 0.42, 0.8, y, 0.42);
           bar(-0.8, y, -0.42, -0.8, y, 0.42); bar(0.8, y, -0.42, 0.8, y, 0.42);
         });
-        for (var i = -3; i <= 3; i++) bar(i * 0.22, 0.1, -0.42, i * 0.22, 0.1, 0.42);
-        var sponge = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.62, 0.3, 0.42, 3, 0.06), std(0xf2c230, 0.9, {}));
-        sponge.position.set(-0.38, 0.3, 0); sponge.rotation.y = 0.2;
+        for (var i = -3; i <= 3; i++) bar(i * 0.22, 0.14, -0.42, i * 0.22, 0.14, 0.42);
+        var sponge = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.72, 0.34, 0.46, 3, 0.06), std(0xffd21f, 0.85, {}));
+        sponge.position.set(-0.42, 0.34, 0); sponge.rotation.y = 0.15;
         grp.add(sponge);
+        var spongeTop = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.66, 0.1, 0.42, 3, 0.04), std(0x1f9d55, 0.85, {}));
+        spongeTop.position.set(-0.42, 0.55, 0); spongeTop.rotation.y = 0.15;
+        grp.add(spongeTop);
         var bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.62, 24), std(0x7fb069, 0.4, { clearcoat: 0.4 }));
-        bottle.position.set(0.45, 0.42, 0);
+        bottle.position.set(0.45, 0.46, 0);
         grp.add(bottle);
-        var pump = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.22, 12), steel);
-        pump.position.set(0.45, 0.83, 0);
-        grp.add(pump);
+        var sprayHead = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.2, 0.12, 0.14, 2, 0.04), std(0xffd21f, 0.5, {}));
+        sprayHead.position.set(0.45, 0.83, 0);
+        grp.add(sprayHead);
+        var nozzle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.08), std(0xffd21f, 0.5, {}));
+        nozzle.position.set(0.55, 0.85, 0);
+        grp.add(nozzle);
+        // Steel scrubber ball: a wire-wool sphere with wrap rings.
+        var scrub = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 14), std(0x9aa0a6, 0.3, { metalness: 0.85 }));
+        scrub.position.set(0.05, 0.38, 0.18);
+        grp.add(scrub);
+        [0, 0.6, 1.2].forEach(function (ry) {
+          var ring = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.012, 6, 32), std(0xc8ccd2, 0.25, { metalness: 0.9 }));
+          ring.position.copy(scrub.position); ring.rotation.set(0.5, ry, 0.3);
+          grp.add(ring);
+        });
         return shadowed(grp);
       }
 
       /* ================= model: silicone air fryer liners ================= */
       function buildLiners() {
+        // The real product (see its photo): square silicone baskets with
+        // fluted walls and side handle tabs, in grey / red / blue — a
+        // nested stack, not round brown bowls.
         var grp = new THREE.Group();
-        function liner(x, z, ry) {
-          var g = new THREE.Group();
-          var prof = [[0.001, 0.0], [0.72, 0.0], [0.86, 0.1], [0.95, 0.34], [0.97, 0.44], [0.9, 0.44], [0.82, 0.2], [0.62, 0.09], [0.001, 0.08]].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
-          g.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 64), std(0x8a5a34, 0.55, { clearcoat: 0.25, side: THREE.DoubleSide })));
-          for (var i = 0; i < 3; i++) {
-            var ring = new THREE.Mesh(new THREE.TorusGeometry(0.3 + i * 0.17, 0.022, 8, 48), std(0x75502e, 0.55, {}));
-            ring.rotation.x = Math.PI / 2; ring.position.y = 0.1;
-            g.add(ring);
+        function flutedSquare(geo, flutes) {
+          // Fluted walls + a rounded-square plan: modulate each vertex by
+          // angle (flutes) and pull the plan toward a superellipse.
+          var pos = geo.attributes.position;
+          for (var i = 0; i < pos.count; i++) {
+            var x = pos.getX(i), z = pos.getZ(i);
+            var r = Math.hypot(x, z);
+            if (r < 0.01) continue;
+            var a = Math.atan2(z, x);
+            var fl = 1 + 0.045 * Math.sin(a * flutes);
+            var ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a));
+            var sq = Math.pow(Math.pow(ca, 4) + Math.pow(sa, 4), -0.25) / 1.09;
+            var nr = r * fl * sq;
+            pos.setX(i, Math.cos(a) * nr);
+            pos.setZ(i, Math.sin(a) * nr);
           }
-          g.position.set(x, 0, z); g.rotation.y = ry;
+          geo.computeVertexNormals();
+          return geo;
+        }
+        function liner(color, y, sc) {
+          var g = new THREE.Group();
+          var wall = new THREE.Mesh(
+            flutedSquare(new THREE.CylinderGeometry(1.0, 0.84, 0.52, 128, 1, true), 22),
+            std(color, 0.62, { side: THREE.DoubleSide, clearcoat: 0.1 }));
+          wall.position.y = 0.26;
+          g.add(wall);
+          var rimGeo = flutedSquare(new THREE.TorusGeometry(1.0, 0.03, 10, 128), 22);
+          rimGeo.rotateX(Math.PI / 2);
+          var rim = new THREE.Mesh(rimGeo, std(color, 0.55, {}));
+          rim.position.y = 0.52;
+          g.add(rim);
+          var floor = new THREE.Mesh(
+            flutedSquare(new THREE.CylinderGeometry(0.84, 0.84, 0.05, 96), 22),
+            std(color, 0.62, { side: THREE.DoubleSide }));
+          floor.position.y = 0.03;
+          g.add(floor);
+          [-1, 1].forEach(function (side) {
+            var tab = new THREE.Mesh(new THREE.RoundedBoxGeometry(0.22, 0.1, 0.3, 2, 0.04), std(color, 0.55, {}));
+            tab.position.set(side * 1.08, 0.46, 0);
+            g.add(tab);
+          });
+          g.position.y = y;
+          g.scale.setScalar(sc);
           return g;
         }
-        grp.add(liner(-0.45, 0.25, 0.4));
-        var l2 = liner(0.5, -0.3, 1.2); l2.position.y = 0.02;
-        grp.add(l2);
+        grp.add(liner(0x35a7c9, 0, 1));
+        grp.add(liner(0xd94f30, 0.16, 0.985));
+        grp.add(liner(0x55585e, 0.32, 0.97));
         return shadowed(grp);
       }
 
       /* ================= model: reusable makeup remover pads ================= */
       function buildPads() {
+        // The real product (see its photo): a neat stack of white cotton
+        // pads with a cream mesh laundry bag — no glass jar. The bag is
+        // cream, so the white pads read against it instead of vanishing
+        // into the white podium.
         var grp = new THREE.Group();
-        var jar = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 1.5, 48), std(0xffffff, 0.15, { transparent: true, opacity: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.15 }));
-        jar.position.set(-0.45, 0.75, 0);
-        grp.add(jar);
-        var jarLid = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.14, 48), std(0xd9a05b, 0.4, { metalness: 0.5, clearcoat: 0.4 }));
-        jarLid.position.set(-0.45, 1.56, 0);
-        grp.add(jarLid);
-        for (var i = 0; i < 5; i++) {
-          var padIn = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.13, 40), std(0xfdfbf7, 0.85, {}));
-          padIn.position.set(-0.45, 0.25 + i * 0.17, 0);
-          grp.add(padIn);
-        }
-        for (var j = 0; j < 4; j++) {
-          var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.09, 40), std(0xfdfbf7, 0.85, {}));
-          pad.position.set(0.75, 0.06 + j * 0.1, 0.25 - j * 0.13);
-          pad.rotation.y = j * 0.5;
+        var meshTex = makeLabel(256, 256, function (g, w, h) {
+          g.fillStyle = "#efe8d2"; g.fillRect(0, 0, w, h);
+          g.strokeStyle = "#d5c9a6"; g.lineWidth = 3;
+          for (var x = 0; x <= w; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+          for (var y = 0; y <= h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+        });
+        meshTex.wrapS = THREE.RepeatWrapping; meshTex.wrapT = THREE.RepeatWrapping;
+        meshTex.repeat.set(4, 3);
+        var bagMat = new THREE.MeshStandardMaterial({ map: meshTex, roughness: 0.9, metalness: 0 });
+        var prof = [[0.001, 0.0], [0.5, 0.0], [0.68, 0.12], [0.76, 0.45], [0.72, 0.8], [0.55, 1.02], [0.44, 1.1]].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+        var bag = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), bagMat);
+        bag.position.set(-0.5, 0, 0);
+        grp.add(bag);
+        var tie = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.035, 10, 40), std(0xd8cdb0, 0.9, {}));
+        tie.rotation.x = Math.PI / 2; tie.position.set(-0.5, 1.08, 0);
+        grp.add(tie);
+        var cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8), std(0xd8cdb0, 0.9, {}));
+        cord.position.set(-0.28, 0.95, 0.3); cord.rotation.z = 0.5;
+        grp.add(cord);
+        var padMat = std(0xfdfbf7, 0.9, {});
+        var rimMat = std(0xd9d2c2, 0.9, {});
+        for (var i = 0; i < 9; i++) {
+          var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.07, 40), padMat);
+          pad.position.set(0.72, 0.05 + i * 0.075, 0);
           grp.add(pad);
+          var rim = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.014, 8, 48), rimMat);
+          rim.rotation.x = Math.PI / 2; rim.position.set(0.72, 0.05 + i * 0.075, 0);
+          grp.add(rim);
         }
-        var lean = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.09, 40), std(0xf6e3ec, 0.85, {}));
-        lean.position.set(0.72, 0.5, -0.55); lean.rotation.set(1.1, 0, 0.3);
-        grp.add(lean);
+        for (var j = 0; j < 2; j++) {
+          var lean = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.07, 40), padMat);
+          lean.position.set(0.72 + (j ? 0.35 : -0.15), 0.95 + j * 0.1, -0.45 + j * 0.15);
+          lean.rotation.set(1.15, 0, 0.25 - j * 0.5);
+          grp.add(lean);
+        }
         return shadowed(grp);
       }
 
@@ -2460,23 +2637,36 @@
 
       /* ================= model: electric scalp massager ================= */
       function buildMassager() {
+        // The real product (see its photo): a white UFO-shaped head with
+        // a grey power button on top and eight long grey prongs hanging
+        // straight down, each ending in a white massage pad — not a grey
+        // mushroom with pink sticks.
         var grp = new THREE.Group();
-        var dome = new THREE.Mesh(new THREE.SphereGeometry(0.78, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2), std(0x59616c, 0.35, { clearcoat: 0.5, clearcoatRoughness: 0.3 }));
-        dome.scale.y = 0.78; dome.position.y = 0.62;
+        var white = std(0xf4f5f6, 0.28, { clearcoat: 0.6, clearcoatRoughness: 0.25 });
+        var grey = std(0xb9bec4, 0.55, {});
+        var head = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.95, 0.42, 48), white);
+        head.position.y = 1.62;
+        grp.add(head);
+        var dome = new THREE.Mesh(new THREE.SphereGeometry(0.82, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), white);
+        dome.scale.y = 0.45; dome.position.y = 1.83;
         grp.add(dome);
-        var btnTop = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 24), std(0x2b2f36, 0.35, { clearcoat: 0.5 }));
-        btnTop.position.y = 1.26;
-        grp.add(btnTop);
-        var clawGeo = new THREE.CapsuleGeometry(0.055, 0.5, 4, 10);
-        var clawMat = std(0xe88ca0, 0.5, { clearcoat: 0.3 });
+        var btn = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.1, 32), std(0x9aa0a6, 0.4, { metalness: 0.3 }));
+        btn.position.y = 2.06;
+        grp.add(btn);
         for (var i = 0; i < 8; i++) {
-          var a = (i / 8) * Math.PI * 2;
-          var claw = new THREE.Mesh(clawGeo, clawMat);
-          claw.position.set(Math.cos(a) * 0.52, 0.32, Math.sin(a) * 0.52);
-          claw.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
-          grp.add(claw);
-          var tip = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), clawMat);
-          tip.position.set(Math.cos(a) * 0.68, 0.06, Math.sin(a) * 0.68);
+          var a = (i / 8) * Math.PI * 2 + 0.2;
+          var ca = Math.cos(a), sa = Math.sin(a);
+          var pts = [
+            new THREE.Vector3(ca * 0.62, 1.5, sa * 0.62),
+            new THREE.Vector3(ca * 0.95, 1.05, sa * 0.95),
+            new THREE.Vector3(ca * 0.95, 0.55, sa * 0.95),
+            new THREE.Vector3(ca * 0.88, 0.18, sa * 0.88)
+          ];
+          var curve = new THREE.CatmullRomCurve3(pts);
+          grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.075, 10, false), grey));
+          var tip = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), white);
+          tip.scale.set(1, 1.35, 1);
+          tip.position.set(ca * 0.88, 0.12, sa * 0.88);
           grp.add(tip);
         }
         return shadowed(grp);
@@ -2624,9 +2814,34 @@
         theta: 0, phi: 1.2, radius: 6,
         tTheta: 0, tPhi: 1.2, baseRadius: 6, userZoom: 1,
         auto: false, lastDragEnd: 0,
-        vTheta: 0, vPhi: 0, dragging: false
+        vTheta: 0, vPhi: 0, dragging: false,
+        frame: null, targetY: 0.72
       };
-      function baseRadiusFor(aspect) { return aspect >= 1.5 ? 5.15 : aspect >= 1.1 ? 5.8 : 6.0; }
+      /* Per-model framing: every model is measured once (its own size
+         plus the white podium disc it stands on), and the camera distance
+         and look-at height follow that measurement — so a small find
+         fills the stage instead of sitting tiny in it, and the podium
+         is never cut off at the bottom. The fit treats the model +
+         podium as a cylinder seen from the default camera elevation. */
+      var PODIUM_R = 1.72, PODIUM_BOT = -0.12;
+      var DEFAULT_FRAME = { r: PODIUM_R, top: 1.9, bot: PODIUM_BOT };
+      var frames = [];
+      function frameFor(g) {
+        var box = new THREE.Box3().setFromObject(g);
+        var top = box.max.y;
+        var bot = Math.min(box.min.y, PODIUM_BOT);
+        var r = Math.max(Math.abs(box.max.x), Math.abs(box.min.x), Math.abs(box.max.z), Math.abs(box.min.z), PODIUM_R);
+        return { r: r, top: top, bot: bot };
+      }
+      function fitRadius(f, aspect) {
+        var h = f.top - f.bot;
+        var e = 0.37; // default camera elevation above the horizon (phi ~1.2)
+        var tanV = Math.tan(19 * Math.PI / 180); // half of the 38-degree vertical fov
+        var vertHalf = (h * Math.cos(e) + 2 * f.r * Math.sin(e)) / 2;
+        var dV = vertHalf / tanV;
+        var dH = f.r / (tanV * aspect);
+        return Math.min(9, Math.max(3.1, Math.max(dV, dH) * 1.08));
+      }
       function orbitRadius() { return Math.min(9, Math.max(3.1, orbit.baseRadius * orbit.userZoom)); }
       function applyOrbit(dt) {
         if (!camera || !orbitTarget) return;
@@ -2648,6 +2863,7 @@
         orbit.theta += (orbit.tTheta - orbit.theta) * k;
         orbit.phi += (orbit.tPhi - orbit.phi) * k;
         orbit.radius += (orbitRadius() - orbit.radius) * k;
+        orbitTarget.y += (orbit.targetY - orbitTarget.y) * k;
         var off = new THREE.Vector3().setFromSphericalCoords(orbit.radius, orbit.phi, orbit.theta);
         camera.position.copy(orbitTarget).add(off);
         camera.lookAt(orbitTarget);
@@ -2672,8 +2888,10 @@
         if (!w || !h) return;
         renderer.setSize(w, h);
         camera.aspect = w / h;
-        // Keep the product large in frame: wide hero gets a closer camera.
-        orbit.baseRadius = baseRadiusFor(w / h);
+        // Frame the current product (plus its white podium) to fill the
+        // stage: the camera distance follows the model's own size, so
+        // small finds read large and the podium is never cropped.
+        orbit.baseRadius = fitRadius(orbit.frame || DEFAULT_FRAME, w / h);
         camera.updateProjectionMatrix();
       }
 
@@ -2688,6 +2906,7 @@
           viewerCard.setAttribute("aria-label", "Product preview");
         }
         $("glFallback").style.display = "grid";
+        var vz = $("viewerZoom"); if (vz) vz.style.display = "none";
         var hint = $("dragHintText");
         if (hint) hint.textContent = "Drag sideways to browse the finds";
         var badge = $("glBadgeText");
@@ -2714,6 +2933,11 @@
          math. One finger drags to spin, two fingers pinch to zoom, the
          wheel zooms, and the turntable resumes a few seconds after the
          last drag. */
+      // Explicit zoom for the + / − buttons (wheel zoom is Ctrl-only now).
+      function zoomViewer(f) {
+        orbit.userZoom = Math.min(1.7, Math.max(0.5, orbit.userZoom * f));
+        pauseAuto(3000);
+      }
       function wireOrbitInput(el) {
         var lastMoveT = 0;
         function spinBy(dx, dy) {
@@ -2778,24 +3002,38 @@
           el.addEventListener("pointerup", release);
           el.addEventListener("pointercancel", release);
         } else {
-          var tx = 0, ty = 0, touching = false;
+          var tx = 0, ty = 0, touching = false, touchLocked = false;
           el.addEventListener("touchstart", function (e) {
             if (e.touches.length !== 1) return;
-            touching = true;
+            touching = true; touchLocked = false;
             tx = e.touches[0].clientX; ty = e.touches[0].clientY;
             dragStart();
           }, { passive: true });
           el.addEventListener("touchmove", function (e) {
             if (!touching || e.touches.length !== 1) return;
-            e.preventDefault();
             var nx = e.touches[0].clientX, ny = e.touches[0].clientY;
-            spinBy(nx - tx, ny - ty);
+            var dx = nx - tx, dy = ny - ty;
+            if (!touchLocked) {
+              // A mostly-vertical touch is a page scroll, not a spin:
+              // hand it back to the browser so the stage never traps
+              // scrolling on old webviews without Pointer Events.
+              if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) { touching = false; dragEnd(); return; }
+              if (Math.abs(dx) <= 12) return;
+              touchLocked = true;
+            }
+            e.preventDefault();
+            spinBy(dx, dy);
             tx = nx; ty = ny;
           }, { passive: false });
           el.addEventListener("touchend", function () { if (touching) { touching = false; dragEnd(); } });
           el.addEventListener("touchcancel", function () { if (touching) { touching = false; dragEnd(); } });
         }
         el.addEventListener("wheel", function (e) {
+          // A plain wheel scroll is a page scroll: the stage must never
+          // trap it. Only a deliberate zoom gesture (Ctrl/Cmd + wheel,
+          // i.e. a pinch-zoom) zooms the model; anything else is left
+          // alone so the page moves under the cursor.
+          if (!e.ctrlKey && !e.metaKey) return;
           e.preventDefault();
           orbit.userZoom = Math.min(1.7, Math.max(0.5, orbit.userZoom * Math.exp(e.deltaY * 0.0011)));
           pauseAuto(3000);
@@ -2837,11 +3075,13 @@
         orbit.theta = orbit.tTheta = sph0.theta;
         orbit.phi = orbit.tPhi = sph0.phi;
         orbit.radius = sph0.radius;
-        orbit.baseRadius = baseRadiusFor(glHost.clientWidth / Math.max(glHost.clientHeight, 1));
+        orbit.baseRadius = fitRadius(orbit.frame || DEFAULT_FRAME, glHost.clientWidth / Math.max(glHost.clientHeight, 1));
         orbit.userZoom = 1;
         orbit.auto = !REDUCED;
         applyOrbit(0);
         wireOrbitInput(renderer.domElement);
+        $("zoomIn").addEventListener("click", function () { zoomViewer(1 / 1.28); });
+        $("zoomOut").addEventListener("click", function () { zoomViewer(1.28); });
 
         var key = new THREE.DirectionalLight(0xffffff, 1.15);
         key.position.set(4.5, 7, 3);
@@ -2884,6 +3124,11 @@
           scene.add(g);
           models[i] = g;
         });
+        PRODUCTS.forEach(function (p, i) { frames[i] = frameFor(models[i]); });
+        if (frames[current]) {
+          orbit.frame = frames[current];
+          orbit.targetY = (frames[current].top + frames[current].bot) / 2;
+        }
 
         if (window.ResizeObserver) new ResizeObserver(resizeGL).observe(glHost);
         window.addEventListener("resize", resizeGL);
@@ -2905,6 +3150,13 @@
           PRODUCTS.forEach(function (p, i) {
             PRODUCTS.forEach(function (q, j) { models[j].visible = j === i; });
             models[i].rotation.y = -0.55;
+            if (frames[i]) {
+              orbit.frame = frames[i];
+              orbit.baseRadius = fitRadius(frames[i], 480 / 360);
+              orbit.targetY = (frames[i].top + frames[i].bot) / 2;
+              orbitTarget.y = orbit.targetY;
+              applyOrbit(0);
+            }
             renderer.render(scene, camera);
             var url = renderer.domElement.toDataURL("image/png");
             var img = document.querySelector('img[data-thumb="' + i + '"]');
@@ -2934,6 +3186,11 @@
           });
         } catch (err) { /* grid falls back to monogram tiles */ }
         PRODUCTS.forEach(function (q, j) { models[j].visible = false; });
+        if (frames[current]) {
+          orbit.frame = frames[current];
+          orbit.targetY = (frames[current].top + frames[current].bot) / 2;
+          orbitTarget.y = orbit.targetY;
+        }
         resizeGL();
       }
 
@@ -3039,11 +3296,21 @@
         if (manual) pauseAuto(9000);
         renderInfo(i);
         if (!glOK || !models[i]) return;
+        if (frames[i]) {
+          orbit.frame = frames[i];
+          orbit.targetY = (frames[i].top + frames[i].bot) / 2;
+          resizeGL();
+        }
         finishTransition();
         // Swap the model at the exact moment the caption changes — the old
         // model hides and the new one pops in. They can never drift apart.
         PRODUCTS.forEach(function (p, j) { models[j].visible = j === i; });
-        if (displayed >= 0 && models[displayed]) models[i].rotation.y = models[displayed].rotation.y;
+        // Hero angle: the 0.45s spin-in adds +0.45 rad, so the model rests at
+        // -0.55 — the same 3/4 angle the grid thumbnails use. Never inherit
+        // the previous model's rotation: it drifts +0.45 on every switch, so
+        // long products (e.g. the LED Light Bar) could first appear end-on
+        // as a small grey box instead of side-on.
+        models[i].rotation.y = -1.0;
         displayed = i;
         models[i].scale.setScalar(0.7);
         models[i].position.y = -0.35;
@@ -3064,10 +3331,13 @@
         new IntersectionObserver(function (entries) { stageVisible = entries[0].isIntersecting; }, { threshold: 0.02 }).observe(viewerCard);
       }
       var modal = $("productModal");
-      var modalOpen = false, modalClosing = false, modalPushed = false;
+      var modalOpen = false, modalClosing = false, modalPushed = false, savedScrollY = 0;
       function openModal() {
         if (modalOpen) return;
         modalOpen = true;
+        // Remember exactly where the visitor was, so closing the popup
+        // can put them back there instead of jumping down the page.
+        savedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
         document.body.setAttribute("data-screen", "product");
         viewerCard.classList.remove("hero-size");
         productSlot.appendChild(viewerCard);
@@ -3109,6 +3379,8 @@
           document.body.style.overflow = "";
           viewerCard.classList.add("hero-size");
           homeSlot.appendChild(viewerCard);
+          // Back to the exact spot the popup was opened from.
+          window.scrollTo(0, savedScrollY);
           pauseAuto(1200);
           if (typeof mediaPause === "function") mediaPause();
           requestAnimationFrame(resizeGL);
@@ -3292,20 +3564,79 @@
         var p = PRODUCTS[current];
         openCheckout([lineFor(p, curVariant, bundleQty)], { lockQty: true });
       });
-      $("cartBtn").addEventListener("click", function () {
-        var keys = Object.keys(cartItems);
-        if (!keys.length) {
-          var wasOpen = modalOpen;
-          goScreen("home");
-          setTimeout(function () { $("shop").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" }); }, wasOpen && !REDUCED ? 380 : 40);
+      /* ---- Cart drawer: the header cart button opens a small panel that
+         lists what is in the cart (or says plainly that it is empty).
+         It never jumps the page, never closes the product popup and
+         never touches the shop filter. ---- */
+      var cartModal = $("cartModal"), cartOpen = false;
+      function cartLines() {
+        return Object.keys(cartItems).map(function (k) {
+          var parts = k.split(":");
+          return { key: k, line: lineFor(PRODUCTS[+parts[0]], +parts[1], cartItems[k]) };
+        });
+      }
+      function renderCart() {
+        var host = $("cartLines");
+        host.innerHTML = "";
+        var rows = cartLines();
+        if (!rows.length) {
+          var empty = document.createElement("div");
+          empty.className = "cart-empty";
+          empty.innerHTML = '<span class="ce-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span><h4>Your cart is empty</h4><p>Nothing in here yet — browse the finds and add something you like.</p>';
+          host.appendChild(empty);
+          $("cartFoot").style.display = "none";
           return;
         }
-        var lines = keys.map(function (k) {
-          var parts = k.split(":");
-          return lineFor(PRODUCTS[+parts[0]], +parts[1], cartItems[k]);
+        var total = 0;
+        rows.forEach(function (r) {
+          total += r.line.price;
+          var row = document.createElement("div");
+          row.className = "cart-line";
+          var nm = document.createElement("span");
+          nm.className = "cl-name"; nm.textContent = r.line.name;
+          var pr = document.createElement("b");
+          pr.className = "cl-price"; pr.textContent = money(r.line.price);
+          var rm = document.createElement("button");
+          rm.type = "button"; rm.className = "cl-remove"; rm.setAttribute("aria-label", "Remove " + r.line.name);
+          rm.textContent = "×";
+          rm.addEventListener("click", function () {
+            delete cartItems[r.key];
+            bump(cartCount, cartCountTotal());
+            renderCart();
+          });
+          row.appendChild(nm); row.appendChild(pr); row.appendChild(rm);
+          host.appendChild(row);
         });
+        $("cartTotal").textContent = money(total);
+        $("cartFoot").style.display = "";
+      }
+      function openCart() {
+        renderCart();
+        cartModal.hidden = false;
+        document.body.style.overflow = "hidden";
+        void cartModal.offsetWidth;
+        cartModal.classList.add("open");
+        cartOpen = true;
+      }
+      function closeCart() {
+        if (!cartOpen) return;
+        cartOpen = false;
+        cartModal.classList.remove("open");
+        cartModal.hidden = true;
+        // Only hand scrolling back when no other overlay is up.
+        if (!modalOpen && !coOpen) document.body.style.overflow = "";
+      }
+      $("cartBtn").addEventListener("click", function () { openCart(); });
+      $("cartClose").addEventListener("click", closeCart);
+      $("cartContinue").addEventListener("click", closeCart);
+      $("cartCheckout").addEventListener("click", function () {
+        var lines = cartLines().map(function (r) { return r.line; });
+        if (!lines.length) return;
+        closeCart();
         openCheckout(lines, { lockQty: true });
       });
+      cartModal.addEventListener("click", function (e) { if (e.target === cartModal) closeCart(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && cartOpen) closeCart(); });
       $("wishBtn").addEventListener("click", function () {
         wishOnly = !wishOnly;
         $("wishBtn").classList.toggle("active", wishOnly);
@@ -3735,7 +4066,7 @@
          gift no longer jumps straight to WhatsApp — it opens the
          delivery-details form first, with the free gift note carried in. */
       var giftTrack = $("giftTrack"), giftDots = $("giftDots");
-      var giftIdx = 0, giftTimer = null;
+      var giftIdx = 0, giftTimer = null, lastGiftNav = 0;
       GIFT_IDX.forEach(function (i) {
         var p = PRODUCTS[i];
         var slide = document.createElement("div"); slide.className = "gift-slide";
@@ -3782,7 +4113,7 @@
         var dot = document.createElement("button");
         dot.type = "button"; dot.className = "gift-dot" + (i === 0 ? " on" : "");
         dot.setAttribute("aria-label", "Show gift pick: " + p.name);
-        dot.addEventListener("click", function () { giftShow(i); giftRestart(); });
+        dot.addEventListener("click", function () { giftPause(); giftShow(i); giftRestart(); });
         giftDots.appendChild(dot);
       });
       function giftShow(i) {
@@ -3797,15 +4128,18 @@
         if (REDUCED || giftTimer) return;
         giftTimer = setInterval(function () {
           if (document.hidden || coOpen) return;
+          // Never let the timer fire on top of a manual move: one click
+          // must advance exactly one slide.
+          if (performance.now() - lastGiftNav < 400) return;
           giftShow(giftIdx + 1);
         }, 4500);
       }
       function giftPause() {
         if (giftTimer) { clearInterval(giftTimer); giftTimer = null; }
       }
-      function giftRestart() { giftPause(); giftPlay(); }
-      $("giftPrev").addEventListener("click", function () { giftShow(giftIdx - 1); giftRestart(); });
-      $("giftNext").addEventListener("click", function () { giftShow(giftIdx + 1); giftRestart(); });
+      function giftRestart() { lastGiftNav = performance.now(); giftPause(); giftPlay(); }
+      $("giftPrev").addEventListener("click", function () { giftPause(); giftShow(giftIdx - 1); giftRestart(); });
+      $("giftNext").addEventListener("click", function () { giftPause(); giftShow(giftIdx + 1); giftRestart(); });
       var giftCarousel = $("giftCarousel");
       giftCarousel.addEventListener("pointerenter", giftPause);
       giftCarousel.addEventListener("pointerleave", giftPlay);
@@ -3819,6 +4153,7 @@
           swiping = false;
           var dx = e.clientX - sx, dy = e.clientY - sy;
           if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+            giftPause();
             giftShow(giftIdx + (dx < 0 ? 1 : -1));
             giftRestart();
           }
@@ -3925,7 +4260,7 @@
             var d = document.createElement("button");
             d.type = "button"; d.className = "gift-dot" + (n === 0 ? " on" : "");
             d.setAttribute("aria-label", "Show media " + (n + 1) + " of " + mediaCount);
-            d.addEventListener("click", function () { mediaShow(n); mediaRestart(); });
+            d.addEventListener("click", function () { mediaPause(); mediaShow(n); mediaRestart(); });
             dots.appendChild(d);
           })(si);
         }
@@ -3942,8 +4277,8 @@
         });
         $("mediaTrack").querySelectorAll("video").forEach(function (v) { if (!v.paused) v.pause(); });
       }
-      $("mediaPrev").addEventListener("click", function () { mediaShow(mediaIdx - 1); mediaRestart(); });
-      $("mediaNext").addEventListener("click", function () { mediaShow(mediaIdx + 1); mediaRestart(); });
+      $("mediaPrev").addEventListener("click", function () { mediaPause(); mediaShow(mediaIdx - 1); mediaRestart(); });
+      $("mediaNext").addEventListener("click", function () { mediaPause(); mediaShow(mediaIdx + 1); mediaRestart(); });
 
       /* ---- media gallery swipe + auto-advance ----
          Arrows and dots move the track, but on phones the natural move
@@ -3952,7 +4287,7 @@
          open — pausing on hover, focus, touch, while the demo video
          plays and while the delivery form is open. Any manual move
          restarts the timer. */
-      var mediaTimer = null;
+      var mediaTimer = null, lastMediaNav = 0;
       function mediaVideoPlaying() {
         var v = $("mediaTrack").querySelector("video");
         return !!(v && !v.paused);
@@ -3961,13 +4296,14 @@
         if (REDUCED || mediaTimer) return;
         mediaTimer = setInterval(function () {
           if (document.hidden || coOpen || !modalOpen || mediaVideoPlaying()) return;
+          if (performance.now() - lastMediaNav < 400) return;
           mediaShow(mediaIdx + 1);
         }, 4500);
       }
       function mediaPause() {
         if (mediaTimer) { clearInterval(mediaTimer); mediaTimer = null; }
       }
-      function mediaRestart() { mediaPause(); mediaPlay(); }
+      function mediaRestart() { lastMediaNav = performance.now(); mediaPause(); mediaPlay(); }
       (function wireMediaSwipe() {
         var vp = $("mediaViewport");
         if (!vp) return;
@@ -3978,6 +4314,7 @@
           swiping = false;
           var dx = e.clientX - sx, dy = e.clientY - sy;
           if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+            mediaPause();
             if (dx < 0) mediaShow(mediaIdx + 1); else mediaShow(mediaIdx - 1);
           }
           mediaRestart();
