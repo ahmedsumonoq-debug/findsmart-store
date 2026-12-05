@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ahmedsumonoq-debug.github.io/findsmart-store/sitemap.xml
